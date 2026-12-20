@@ -1,5 +1,7 @@
 # gutterkings
 
+[![CI](https://github.com/gutterkings/gutterkings/actions/workflows/ci.yaml/badge.svg)](https://github.com/gutterkings/gutterkings/actions/workflows/ci.yaml)
+
 Gutter Kings — a game of mobs and sorcery. A software-factory demonstrator.
 
 ## Getting started
