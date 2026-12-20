@@ -74,3 +74,11 @@ resource "ovh_domain_zone_record" "apex" {
   ttl       = 300
   target    = scaleway_instance_ip.game.address
 }
+
+# Public: the image holds only the AGPL code, never secrets, and the server
+# pulls it without registry credentials.
+resource "scaleway_registry_namespace" "app" {
+  name        = "gutterkings"
+  description = "Gutter Kings container images"
+  is_public   = true
+}

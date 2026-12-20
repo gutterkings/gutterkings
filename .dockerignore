@@ -23,6 +23,7 @@
 **/Thumbs.db
 .github/
 docs/
+infra/
 public/bundles/
 tests/
 var/
