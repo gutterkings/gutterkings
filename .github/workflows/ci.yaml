@@ -59,6 +59,46 @@ jobs:
       - name: Show logs on failure
         if: failure()
         run: docker compose logs
+  # Only main, once tests and lint pass. Its secrets live in the production
+  # environment, which GitHub restricts to main: pull requests never see them.
+  deploy:
+    name: Deploy
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [tests, lint]
+    runs-on: ubuntu-latest
+    environment: production
+    env:
+      REGISTRY: rg.fr-par.scw.cloud
+      IMAGE: rg.fr-par.scw.cloud/gutterkings/app
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - name: Log in to the registry
+        env:
+          SCW_SECRET_KEY: ${{ secrets.SCW_REGISTRY_SECRET_KEY }}
+        run: echo "$SCW_SECRET_KEY" | docker login "$REGISTRY" --username nologin --password-stdin
+      # Same build as the tests job: it comes from its cache. The commit tag
+      # pins a deployment to an exact build; latest follows main.
+      - name: Push the production image
+        uses: docker/bake-action@59cb1203cd42bcefd40a1b6d73b589e48c86040e # v7.5.0
+        with:
+          push: true
+          source: .
+          files: |
+            compose.yaml
+            compose.prod.yaml
+          targets: php
+          set: |
+            *.cache-from=type=gha,scope=prod-${{github.ref}}
+            php.tags=${{ env.IMAGE }}:${{ github.sha }}
+            php.tags=${{ env.IMAGE }}:latest
+      - name: Log out of the registry
+        if: always()
+        run: docker logout "$REGISTRY"
 
   lint:
     name: Lint
