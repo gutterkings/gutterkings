@@ -26,3 +26,16 @@ Stop with `docker compose down --remove-orphans`.
 The stack comes from the
 [symfony-docker](https://github.com/dunglas/symfony-docker) template; see
 [ADR 0003](docs/technical/adr/0003-symfony-on-frankenphp-with-symfony-docker.md).
+
+## Infrastructure
+
+The game server, its IP and its DNS record are described with OpenTofu in
+`infra/`; see
+[ADR 0004](docs/technical/adr/0004-infrastructure-as-code-with-opentofu.md).
+
+```console
+cp infra/.env.dist infra/.env   # then fill it from the password manager
+make tofu-init                  # once per clone
+make tofu-plan                  # what would change
+make tofu-apply                 # apply, after confirmation
+```

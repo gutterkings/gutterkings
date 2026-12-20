@@ -10,3 +10,12 @@
 /var/
 /vendor/
 ###< symfony/framework-bundle ###
+
+###> infra ###
+# Local secrets for OpenTofu: never committed. Source of truth: the password manager.
+/infra/.env
+/infra/.terraform/
+*.tfstate
+*.tfstate.*
+crash.log
+###< infra ###
