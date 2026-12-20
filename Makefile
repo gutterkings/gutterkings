@@ -1,16 +1,17 @@
 # Tools run in pinned Docker images: no local install, same versions in CI.
 RUMDL_IMAGE  := ghcr.io/rvben/rumdl:0.4.2
 LYCHEE_IMAGE := lycheeverse/lychee:0.24.2
+ZIZMOR_IMAGE := ghcr.io/zizmorcore/zizmor:1.33.1
 DOCKER_RUN   := docker run --rm --user $$(id -u):$$(id -g) --volume "$(CURDIR)":/work --workdir /work
 
-.PHONY: hooks lint lint-markdown lint-links
+.PHONY: hooks lint lint-markdown lint-links lint-workflows
 
 ## Enable the versioned git hooks in .githooks/ (once per clone).
 hooks:
 	git config core.hooksPath .githooks
 
 ## Lint everything (fast enough for a pre-commit hook).
-lint: lint-markdown lint-links
+lint: lint-markdown lint-links lint-workflows
 
 ## Markdown structure and style (rumdl).
 lint-markdown:
@@ -21,3 +22,7 @@ lint-markdown:
 lint-links:
 	$(DOCKER_RUN) $(LYCHEE_IMAGE) --offline --include-fragments --no-progress \
 		$$(git ls-files --cached --others --exclude-standard '*.md')
+
+## GitHub Actions security audit (zizmor, offline: no GitHub token needed).
+lint-workflows:
+	$(DOCKER_RUN) $(ZIZMOR_IMAGE) --offline .github/
