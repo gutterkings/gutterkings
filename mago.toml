@@ -1,0 +1,12 @@
+#:schema vendor/carthage-software/mago/schema.json
+# Mago: formatter, linter and analyzer (installed through Composer).
+version = "1"
+php-version = "8.5"
+
+[source]
+paths = ["src"]
+includes = ["vendor"]
+excludes = ["var/**"]
+
+[linter]
+integrations = ["symfony", "doctrine"]

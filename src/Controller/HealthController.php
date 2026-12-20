@@ -15,9 +15,9 @@ use Symfony\Component\Routing\Attribute\Route;
  */
 final class HealthController
 {
-    public function __construct(private readonly Connection $connection)
-    {
-    }
+    public function __construct(
+        private readonly Connection $connection,
+    ) {}
 
     #[Route('/health', name: 'health', methods: ['GET'])]
     public function __invoke(): JsonResponse
@@ -25,10 +25,10 @@ final class HealthController
         try {
             $this->connection->executeQuery('SELECT 1');
         } catch (\Throwable) {
-            return new JsonResponse(
-                ['status' => 'error', 'database' => 'unreachable'],
-                Response::HTTP_SERVICE_UNAVAILABLE,
-            );
+            return new JsonResponse([
+                'status' => 'error',
+                'database' => 'unreachable',
+            ], Response::HTTP_SERVICE_UNAVAILABLE);
         }
 
         return new JsonResponse(['status' => 'ok', 'database' => 'ok']);
