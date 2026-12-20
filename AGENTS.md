@@ -4,6 +4,14 @@ This is a Symfony application. `composer.json` gives the versions of Symfony and
 PHP. `symfony.lock` lists the recipes that ran. Check both before you assume
 that a package is installed.
 
+## Architecture decisions
+
+When a technical choice is hard to reverse, shapes the structure and had real
+alternatives, it needs an ADR: propose one to the user, write it from
+`docs/technical/adr/adr-template.md`, and commit it with the code that applies
+it. The full rules are in
+[ADR 0001](docs/technical/adr/0001-record-architecture-decisions.md).
+
 ## Installing packages
 
 Before writing infrastructure code or adding a third-party library, check
