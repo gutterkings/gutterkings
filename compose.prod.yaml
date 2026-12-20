@@ -2,7 +2,8 @@
 # Production environment override
 services:
   php:
-    image: ${IMAGES_PREFIX:-}app-php-prod
+    # The server runs the image CI pushed: PHP_IMAGE names it (ADR 0005).
+    image: ${PHP_IMAGE:-${IMAGES_PREFIX:-}app-php-prod}
     build:
       context: .
       target: frankenphp_prod

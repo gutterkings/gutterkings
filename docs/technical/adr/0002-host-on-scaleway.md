@@ -1,5 +1,5 @@
 ---
-status: accepted
+status: accepted; instance lifecycle superseded by [ADR-0005](0005-deploy-from-ci-through-the-scaleway-registry.md)
 date: 2026-12-19
 decision-makers: vdebes
 consulted: Claude (AI assistant), providers' pricing pages and third-party price aggregators

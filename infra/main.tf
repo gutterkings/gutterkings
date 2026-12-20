@@ -47,6 +47,7 @@ resource "scaleway_instance_server" "game" {
   image             = "ubuntu_resolute"
   ip_id             = scaleway_instance_ip.game.id
   security_group_id = scaleway_instance_security_group.game.id
+  state             = var.server_state
 
   root_volume {
     volume_type = "l_ssd"
@@ -56,6 +57,7 @@ resource "scaleway_instance_server" "game" {
   user_data = {
     cloud-init = templatefile("${path.module}/cloud-init.yaml", {
       admin_ssh_public_key = trimspace(file("${path.module}/ssh/admin.pub"))
+      ci_ssh_public_key    = trimspace(file("${path.module}/ssh/ci.pub"))
     })
   }
 }

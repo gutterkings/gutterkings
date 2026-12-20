@@ -67,9 +67,14 @@ jobs:
     needs: [tests, lint]
     runs-on: ubuntu-latest
     environment: production
+    # One deployment at a time, and never cut one short.
+    concurrency:
+      group: production
+      cancel-in-progress: false
     env:
       REGISTRY: rg.fr-par.scw.cloud
       IMAGE: rg.fr-par.scw.cloud/gutterkings/app
+      SERVER: gutterkings.dev
     steps:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -99,6 +104,44 @@ jobs:
       - name: Log out of the registry
         if: always()
         run: docker logout "$REGISTRY"
+      # The server's host key is pinned in the repository: no trust on first use.
+      - name: Set up SSH
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+        run: |
+          install -m 700 -d ~/.ssh
+          install -m 600 /dev/null ~/.ssh/id_ed25519
+          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/id_ed25519
+          install -m 644 infra/ssh/known_hosts ~/.ssh/known_hosts
+      # Secrets travel on stdin into a private .env, never on a command line.
+      - name: Deploy to the server
+        env:
+          APP_SECRET: ${{ secrets.APP_SECRET }}
+          CADDY_MERCURE_JWT_SECRET: ${{ secrets.CADDY_MERCURE_JWT_SECRET }}
+          POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
+        run: |
+          ssh_opts=(-o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=20)
+          remote() { ssh "${ssh_opts[@]}" "deploy@$SERVER" "$@"; }
+          remote 'mkdir -p gutterkings'
+          scp "${ssh_opts[@]}" compose.yaml compose.prod.yaml "deploy@$SERVER:gutterkings/"
+          remote 'umask 077 && cat > gutterkings/.env' <<EOF
+          COMPOSE_FILE=compose.yaml:compose.prod.yaml
+          SERVER_NAME=$SERVER
+          PHP_IMAGE=$IMAGE:$GITHUB_SHA
+          APP_SECRET=$APP_SECRET
+          CADDY_MERCURE_JWT_SECRET=$CADDY_MERCURE_JWT_SECRET
+          POSTGRES_PASSWORD=$POSTGRES_PASSWORD
+          EOF
+          remote 'cd gutterkings && docker compose pull --quiet && docker compose up --detach --wait --no-build --remove-orphans && docker image prune --force'
+      # The first start also obtains the Let's Encrypt certificate: allow a minute.
+      - name: Check the deployed application
+        run: >-
+          curl --silent --show-error --fail-with-body
+          --retry 10 --retry-delay 6 --retry-all-errors
+          "https://$SERVER/health"
+      - name: Remove the SSH key
+        if: always()
+        run: rm -f ~/.ssh/id_ed25519
 
   lint:
     name: Lint

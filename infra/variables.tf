@@ -14,3 +14,14 @@ variable "domain" {
   type        = string
   default     = "gutterkings.dev"
 }
+
+variable "server_state" {
+  description = "started while working, stopped between sessions (ADR 0005). Never standby: it is billed as running."
+  type        = string
+  default     = "started"
+
+  validation {
+    condition     = contains(["started", "stopped"], var.server_state)
+    error_message = "server_state must be started or stopped."
+  }
+}

@@ -8,7 +8,7 @@ DOCKER_RUN   := docker run --rm --user $$(id -u):$$(id -g) --volume "$(CURDIR)":
 # GITHUB_TOKEN, when set (CI), lets Mago download its binary without rate limits.
 PHP_RUN      := docker compose run --rm --no-deps -T --env GITHUB_TOKEN php
 
-.PHONY: hooks lint lint-markdown lint-links lint-workflows lint-php fix tofu-init tofu-plan tofu-apply tofu-fmt
+.PHONY: hooks lint lint-markdown lint-links lint-workflows lint-php fix tofu-init tofu-plan tofu-apply tofu-fmt server-stop server-start
 
 ## Enable the versioned git hooks in .githooks/ (once per clone).
 hooks:
@@ -65,6 +65,15 @@ tofu-plan:
 ## Apply the changes (asks for confirmation).
 tofu-apply:
 	$(TOFU_RUN) apply $(ARGS)
+
+## Power the server off between work sessions (ADR 0005): compute billing stops,
+## the disk and the IP are kept.
+server-stop:
+	$(TOFU_RUN) apply -var server_state=stopped $(ARGS)
+
+## Power the server back on; it takes a few minutes.
+server-start:
+	$(TOFU_RUN) apply -var server_state=started $(ARGS)
 
 ## Format the OpenTofu files.
 tofu-fmt:

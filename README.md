@@ -39,3 +39,14 @@ make tofu-init                  # once per clone
 make tofu-plan                  # what would change
 make tofu-apply                 # apply, after confirmation
 ```
+
+Every push to `main` that passes the checks is deployed to `gutterkings.dev`
+by CI; see
+[ADR 0005](docs/technical/adr/0005-deploy-from-ci-through-the-scaleway-registry.md).
+Until there is something to show, the server is powered off between work
+sessions:
+
+```console
+make server-start               # before a session; takes a few minutes
+make server-stop                # after it
+```
