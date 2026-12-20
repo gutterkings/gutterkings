@@ -17,5 +17,7 @@ lint-markdown:
 	$(DOCKER_RUN) $(RUMDL_IMAGE) check .
 
 ## Links between local files, including #anchors (lychee, offline: no network).
+## Only Markdown files git tracks or could track: vendor/ and var/ are skipped.
 lint-links:
-	$(DOCKER_RUN) $(LYCHEE_IMAGE) --offline --include-fragments --no-progress '**/*.md'
+	$(DOCKER_RUN) $(LYCHEE_IMAGE) --offline --include-fragments --no-progress \
+		$$(git ls-files --cached --others --exclude-standard '*.md')
