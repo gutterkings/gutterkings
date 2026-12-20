@@ -1,0 +1,4 @@
+#!/bin/sh
+# Runs before every commit. Enable once per clone with: make hooks
+# Skip in an emergency with: git commit --no-verify
+exec make --no-print-directory lint
